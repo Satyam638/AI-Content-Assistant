@@ -34,7 +34,7 @@ async def generate_response(prompt,temperature=0.5,max_token=500):
         raise RuntimeError(f"Groq API error: {error}")
 
 # used below function when we cant to implement streaming just like chatgpt or other llm does which generating things
-async def stream_response(prompt:str,temperature:float=0.5):
+async def stream_response(prompt:str,temperature:float=0.5,on_usage=None):
     stream = await client.chat.completions.create(
         model="openai/gpt-oss-120b",
         messages=[
@@ -44,10 +44,19 @@ async def stream_response(prompt:str,temperature:float=0.5):
             }
         ],
         temperature=temperature,
-        stream=True
+        stream=True,
     )
     async for chunk in stream:
-        content = chunk.choices[0].delta.content
+        groq_data = getattr(chunk,'x_groq',None)
+        usage = getattr(groq_data,"usage",None)
+        if usage and on_usage:
+            await on_usage({
+                "input_tokens": usage.prompt_tokens,
+                "output_tokens": usage.completion_tokens,
+                "total_tokens": usage.total_tokens
+            })
 
-        if content:
-            yield content
+        if chunk.choices:        
+            content = chunk.choices[0].delta.content
+            if content:
+                yield content

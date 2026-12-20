@@ -23,6 +23,7 @@ Rewrite the following content.
 Requirements:
 - Improve readability.
 - Correct grammatical errors.
+- keyword: {keyword}
 - Maintain the original meaning and use simple synonyms.
 - Avoid unnecessary repetition.
 - Use a {style} writing style.

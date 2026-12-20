@@ -9,7 +9,8 @@ class ContentRequest(BaseModel):
 
 
 class RewriteRequest(BaseModel):
-    content: str = Field(min_length=10)
+    content: str = Field(min_length=30)
+    keyword:str
     style: str = Field(default="Professional")
 
 
