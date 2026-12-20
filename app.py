@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import StreamingResponse
 from schemas.content_schema import (
     ContentRequest,
     RewriteRequest,
@@ -11,7 +12,8 @@ from controllers.content_controller import(
     rewrite_content,
     generate_summary,
     explain_topic,
-    generate_linkedin_post
+    generate_linkedin_post,
+    stream_content
 )
 app = FastAPI(
     title="AI Content Assistant",
@@ -37,43 +39,44 @@ async def generate_new_content(data:ContentRequest):
     except Exception as error:
         raise HTTPException(status_code=502, detail=str(error))
 
-@app.post('/rewrite')
+
+@app.post('/generate/stream')
+async def generate_content_stream(data:ContentRequest):
+    return StreamingResponse(
+        stream_content(data),
+        media_type='text/plain'
+    )
+
+@app.post('/rewrite/stream')
 async def rewrite_again_content(data:RewriteRequest):
     try:
-        result = await rewrite_content(
-            data.content,
-            data.style
+        return StreamingResponse(
+            stream_content(data),
+            media_type='text/plain'
         )
-        return {
-            "success":True,
-            "result":result
-        }
     except Exception as error:
         raise HTTPException(status_code=502, detail=str(error))        
 
-@app.post("/summarize")
+@app.post("/summarize/stream")
 async def summarizeContent(data: SummaryRequest):
 
     try:
-        result = await generate_summary(data.content)
-
-        return {"success": True, "result": result}
-
+        return StreamingResponse(
+            stream_content(data),
+            media_type='text/plain'
+        )
     except Exception as error:
         raise HTTPException(status_code=502, detail=str(error))
 
 
-@app.post("/explain")
+@app.post("/explain/stream")
 async def explaintopic(data: ExplanationRequest):
 
     try:
-        result = await explain_topic(
-            data.topic,
-            data.audience
+        return StreamingResponse(
+            stream_content(data),
+            media_type='text/plain'
         )
-
-        return {"success": True, "result": result}
-
     except Exception as error:
         raise HTTPException(status_code=502, detail=str(error))
 
@@ -91,12 +94,6 @@ async def generate_linkedin_content(data: LinkedInRequest):
 
     except Exception as error:
         raise HTTPException(status_code=502, detail=str(error))
-
-
-
-
-
-
 
 
 

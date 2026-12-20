@@ -1,4 +1,4 @@
-from services.llm_service import generate_response
+from services.llm_service import generate_response,stream_response
 
 from prompts.prompt_templates import (
     CONTENT_GENERATION_PROMPT,
@@ -17,27 +17,40 @@ async def generate_content(topic,keyword,audience,style):
     )
     return await generate_response(prompt,temperature=0.3)
 
+async def stream_content(data):
+    prompt = CONTENT_GENERATION_PROMPT.format(
+        topic = data.topic,
+        keyword=data.keyword,
+        audience=data.audience,
+        style=data.style
+    )
 
-async def rewrite_content(content,style):
+    async for chunk in stream_response(prompt,temperature=0.5):
+        yield chunk
+
+async def rewrite_content(data):
     prompt = CONTENT_REWRITE_PROMPT.format(
-        content=content,
-        style=style
+        content=data.content,
+        style=data.style
     )
-    return await generate_response(prompt,temperature=0.4)
+    async for chunk in stream_response(prompt,temperature=0.4):
+        yield chunk
 
 
-async def generate_summary(content):
+async def generate_summary(data):
     prompt = CONTENT_SUMMARY_PROMPT.format(
-        content=content
+        content=data.content
     )
-    return await generate_response(prompt,temperature=0.2)
+    async for chunk in generate_response(prompt,temperature=0.2):
+        yield chunk
 
-async def explain_topic(topic,audience):
+async def explain_topic(data):
     prompt = TOPIC_EXPLANATION_PROMPT.format(
-        audience=audience,
-        topic=topic
+        audience=data.audience,
+        topic=data.topic
     )
-    return await generate_response(prompt, temperature=0.5)
+    async for chunk in generate_response(prompt, temperature=0.5):
+        yield chunk
 
 async def generate_linkedin_post(topic,style):
     prompt = LINKEDIN_GENERATTION_PROMPT.format(

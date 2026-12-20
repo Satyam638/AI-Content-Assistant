@@ -12,6 +12,7 @@ if not api_key:
 # create cleint which send our request to the LLM 
 client = AsyncGroq(api_key=api_key)
 
+# below function is used when we don't want to implement streaming feature in content
 async def generate_response(prompt,temperature=0.5,max_token=500):
     
     try:
@@ -31,3 +32,22 @@ async def generate_response(prompt,temperature=0.5,max_token=500):
         raise APIConnectionError("Unable to connect to Groq API")
     except APIError as error:
         raise RuntimeError(f"Groq API error: {error}")
+
+# used below function when we cant to implement streaming just like chatgpt or other llm does which generating things
+async def stream_response(prompt:str,temperature:float=0.5):
+    stream = await client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=[
+            {
+                'role':"user",
+                "content":prompt
+            }
+        ],
+        temperature=temperature,
+        stream=True
+    )
+    async for chunk in stream:
+        content = chunk.choices[0].delta.content
+
+        if content:
+            yield content
