@@ -62,7 +62,6 @@ async def generate_new_content(data:ContentRequest,db:AsyncSession= Depends(get_
     except Exception as error:
         raise HTTPException(status_code=502, detail=str(error))
 
-
 @app.post('/generate/stream')
 async def generate_content_stream(data:ContentRequest):
     return StreamingResponse(

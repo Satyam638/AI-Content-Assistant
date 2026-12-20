@@ -18,6 +18,7 @@ async def generate_content(data):
         audience=data.audience
     )
 
+# assign a session to query to the database
     async with AsyncSessionLocal() as db:
         async def handle_usage(usage):
             try:

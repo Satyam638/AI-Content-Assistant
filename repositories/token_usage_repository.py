@@ -3,14 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from models.token_usage_model import TokenUsage
 
 
-async def save_token_usage(
-    db: AsyncSession,
-    feature: str,
-    model: str,
-    input_tokens: int,
-    output_tokens: int,
-    total_tokens: int
-):
+async def save_token_usage(db: AsyncSession,feature: str,model: str,input_tokens: int,output_tokens: int,total_tokens: int):
 
     token_record = TokenUsage(
         feature=feature,
@@ -21,9 +14,6 @@ async def save_token_usage(
     )
 
     db.add(token_record)
-
     await db.commit()
-
     await db.refresh(token_record)
-
     return token_record
